@@ -239,7 +239,7 @@ input.hbad,#setup input.hbad{border:2px solid #ff4d4d!important;background:#3a14
 #wtc{font-family:'IBM Plex Mono','Roboto Mono',monospace;font-size:clamp(52px,19vw,96px);font-weight:700;color:#FFB000;line-height:1;font-variant-numeric:tabular-nums}
 #wti{font-family:'IBM Plex Mono','Roboto Mono',monospace;font-size:15px;color:#E6E9ED;margin-top:10px;line-height:1.5}
 #run.wt #rl,#run.wt #rc,#run.wt .row2,#run.wt #fr,#run.wt #bar,#run.wt #kl,#run.wt #rd,#run.wt #us{display:none!important}
-</style></style></style></style></style></style></style></style></style></style></style></style></style></style></style></style></style><link rel="manifest" href="manifest.webmanifest">
+</style></style></style></style></style></style></style></style></style></style></style></style></style></style></style></style></style></style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c0e11">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -247,7 +247,7 @@ input.hbad,#setup input.hbad{border:2px solid #ff4d4d!important;background:#3a14
 
 <div id="setup">
 <div id="bk" hidden style="position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px"><button onclick="voltar()">Voltar à prova</button><button class="s" id="tb" onclick="endTap()">Terminar prova</button></div>
-<div class="hd"><h1>RallyPace <small style="font-size:15px;color:var(--mut);font-weight:400">versão 88</small></h1><div class="zs"><button class="s" onclick="setZ(-1)" aria-label="Letras mais pequenas">A−</button><button class="s" onclick="setZ(1)" aria-label="Letras maiores">A+</button></div></div>
+<div class="hd"><h1>RallyPace <small style="font-size:15px;color:var(--mut);font-weight:400">versão 89</small></h1><div class="zs"><button class="s" onclick="setZ(-1)" aria-label="Letras mais pequenas">A−</button><button class="s" onclick="setZ(1)" aria-label="Letras maiores">A+</button></div></div>
 <div id="pm"><div class="card rcd">
 <label style="margin-top:0">Nome do rally</label><input id="rn0" class="rnm" placeholder="Ex.: Rally de Fafe" aria-label="Nome do rally" onchange="setRName(this.value)">
 <button class="cdw" onclick="hqOpen()" aria-label="Hora de partida: tocar para corrigir"><span class="cdk">PARTIDA EM</span><span class="cdv">--:--:--</span><span class="cdh"></span></button>
@@ -773,6 +773,8 @@ let sayT=0;function say(t){try{clearTimeout(sayT);if(speechSynthesis.speaking||s
 
 function abIdeal(el){if(el<=0)return 0;const A=AB.s;for(let i=A.length-1;i>=0;i--){if(el>=A[i].T)return Math.min(A[i].s+A[i].v*(el-A[i].T),AB.dtot)}return 0}
 function abSeg(d){let k=0;AB.s.forEach((x,i)=>{if(d>=x.s)k=i});return k}
+/* v89: hectométrica: velocidade necessária = média do troço + atraso a recuperar em 10 s */
+function hVreq(el,d){if(lk||P.length<2)return null;let i=P.findIndex(x=>x[0]>el);if(i<1)i=i<0?P.length-1:1;const a=P[i-1],b=P[i],dt=b[0]-a[0];if(!(dt>0))return null;const vI=(b[1]-a[1])/dt;return Math.max(0,vI+(ideal(el)-d)/10)}
 function ideal(el){if(lk){const f=Math.min(Math.max((el-lk.te)/lk.Tl,0),1);return lk.D0+(lk.Dl-lk.D0)*f}if(cT=='a')return abIdeal(el);if(el<=0)return 0;for(let i=1;i<P.length;i++){if(el<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(el-a[0])/((b[0]-a[0])||1)}}return P[P.length-1][1]}
 
 function blank(){$('kl').hidden=true;$('bar').hidden=true;bH=[];['rn','rs','fs','fm','fq','rd'].forEach(i=>$(i).textContent='');$('fr').style.borderColor='#555'}
@@ -954,7 +956,7 @@ else{if(r.t=='h'&&el>=0){const m=HT.length-1;while(hk<m&&el>=HT[hk]+3)hk++}const
 $('rc').style.color=el<0?'':rem==0?'#2ee66b':rem==3?'#ff3b30':(rem==1||rem==2)?'#ffd60a':'';
 if(r.t=='h'){const hs=hSec(hk);$('rn').innerHTML=hs===null?'—':'<span class="hm">'+mk(r,hk)+'</span><span class="hs">'+hs+'</span>'}else $('rn').textContent=n!==undefined?hms(ni):'—';
 const nx=P.find(x=>x[0]>eI&&ps.includes(x[0]));
-$('rs').innerHTML=nx&&el>=0?Math.max(0,spU((nx[1]-d)/(nx[0]-eI)*3.6)).toFixed(0)+'<small>km/h</small>':'—';
+if(r.t=='h'){const vh=hVreq(eI,d);$('rs').innerHTML=vh!==null&&el>=0?Math.max(0,spU(vh*3.6)).toFixed(0)+'<small>km/h</small>':'—'}else $('rs').innerHTML=nx&&el>=0?Math.max(0,spU((nx[1]-d)/(nx[0]-eI)*3.6)).toFixed(0)+'<small>km/h</small>':'—';
 const g=tgt(el,d);if(g){$('us').textContent=g.l;$('us').disabled=false}else{let nx=null;for(let i=pk+1;i<PT.length;i++){const q=PT[i];if(pw>0?el<=q.T+pw:q.D>d-15){nx=q;break}}$('us').textContent=nx?nx.l:(r.t=='h'?'Sem mais marcos':'Sem mais figuras');$('us').disabled=true}}
 if(!lk){if(el<0)$('rc').style.color=-el<=5?'#ffd60a':'';else if(el<1)$('rc').style.color='#2ee66b'}
 curD=d;$('rd').innerHTML='<span class="dl">'+(fz?'Distância congelada':'Distância')+'</span> '+kmf(Math.round((fz?fzD:d)+accOff))+' km';$('rd').style.color=fz?'#7fd1ff':'';
@@ -987,7 +989,7 @@ $('rc').textContent=vK>.5?fmtT(el+(nx-d)/vK):'—';$('rc').style.color='#ffd60a'
 if(kLn!==kL.length){kLn=kL.length;$('kl').innerHTML=kL.map(x=>'<span>'+kmf(x.m)+' km · '+hms(x.t)+'</span>').join('')}
 const nxt=seq[cur+1];if(nxt&&msOf(cur+1)-Date.now()<=15000){cur++;init()}}
 let bH=[];
-function barUp(r,el,ds){const B=$('bar');if(!B)return;if(!(r.t=='f'||r.t=='a')||el<0||st!='run'){B.hidden=true;bH=[];return}
+function barUp(r,el,ds){const B=$('bar');if(!B)return;if(!(r.t=='f'||r.t=='a'||r.t=='h')||el<0||st!='run'){B.hidden=true;bH=[];return}
 B.hidden=false;const tn=Date.now();bH.push([tn,ds]);while(bH.length&&tn-bH[0][0]>1500)bH.shift();
 let pr=ds;if(bH.length>=3){const a=bH[0],z=bH[bH.length-1],dt=(z[0]-a[0])/1000;if(dt>.3)pr=ds+1.5*(z[1]-a[1])/dt}
 const m=Math.min(1,Math.abs(pr)/BARFULL)*(Math.abs(pr)<.3?0:1);
